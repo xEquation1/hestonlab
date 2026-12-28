@@ -1,5 +1,6 @@
 """Backward Heston PDE in spot and variance. Time runs from payoff to today."""
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from math import asinh, exp
 
@@ -106,15 +107,18 @@ def _operators(c: Option, p: Heston, s: Real, v: Real) -> tuple[sp.csr_matrix, .
     return tuple((active @ a).tocsr() for a in (a0, a1, a2))
 
 
-def solve(c: Option, p: Heston, grid: Grid = Grid(), *, american: bool = False) -> Solution:
+def time_slices(
+    c: Option, p: Heston, grid: Grid = Grid(), *, american: bool = False
+) -> Iterator[Solution]:
     """Craig-Sneyd with two initial half steps of first-order Douglas damping."""
     s, v = _mesh(c, p, grid)
     payoff = np.maximum(c.sign * (s - c.strike), 0.0)
     u = np.tile(payoff, len(v))
     obstacle = u.copy()
     multiplier = np.zeros_like(u)
+    yield Solution(s, v, u.reshape(len(v), -1))
     if c.t == 0:
-        return Solution(s, v, u.reshape(len(v), -1))
+        return
     a0, a1, a2 = _operators(c, p, s, v)
     dt = c.t / grid.nt
     # theta=1 with dt/2 and theta=1/2 with dt share the same factorization.
@@ -148,9 +152,17 @@ def solve(c: Option, p: Heston, grid: Grid = Grid(), *, american: bool = False) 
             multiplier = (u - trial) / h
         else:
             u = y
-    if not np.isfinite(u).all():
-        raise ArithmeticError("PDE failed to produce finite values")
-    return Solution(s, v, u.reshape(len(v), -1))
+        if step >= 1:
+            if not np.isfinite(u).all():
+                raise ArithmeticError("PDE failed to produce finite values")
+            yield Solution(s, v, u.reshape(len(v), -1))
+
+
+def solve(c: Option, p: Heston, grid: Grid = Grid(), *, american: bool = False) -> Solution:
+    """Consume the backward time slices, keeping only today's surface."""
+    for solution in time_slices(c, p, grid, american=american):
+        pass
+    return solution
 
 
 def pde_price(c: Option, p: Heston, grid: Grid = Grid(), *, american: bool = False) -> float:

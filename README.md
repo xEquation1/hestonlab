@@ -41,3 +41,10 @@ Compare the full fit with `omit_front` in `reports/calibration.json` before
 interpreting speed of mean reversion or vol of variance.
 
 ![BTC mark and fitted smiles](reports/btc.png)
+
+Run `python scripts/hedge.py` for a paired, risk-neutral hedging experiment.
+Each strategy starts with the same premium, reinvests dividends and pays
+one-way proportional costs at entry, rebalance and unwind. Each hedge
+uses current state information. The BS benchmark freezes its initial IV.
+
+![Hedging with transaction costs](reports/hedges.png)
