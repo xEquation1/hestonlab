@@ -160,7 +160,7 @@ def time_slices(
 
 def solve(c: Option, p: Heston, grid: Grid = Grid(), *, american: bool = False) -> Solution:
     """Consume the backward time slices, keeping only today's surface."""
-    for solution in time_slices(c, p, grid, american=american):
+    for solution in time_slices(c, p, grid, american=american):  # noqa: B007
         pass
     return solution
 

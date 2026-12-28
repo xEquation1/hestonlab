@@ -1,0 +1,97 @@
+{
+  "contract": {
+    "spot": 100,
+    "strike": 100,
+    "t": 1,
+    "rate": 0.03,
+    "dividend": 0.01,
+    "kind": "call"
+  },
+  "model": {
+    "v0": 0.04,
+    "kappa": 1.8,
+    "theta": 0.04,
+    "xi": 0.55,
+    "rho": -0.65
+  },
+  "grid": {
+    "ns": 160,
+    "nv": 64,
+    "nt": 100,
+    "s_max": null,
+    "v_max": null
+  },
+  "mc": {
+    "steps": 96,
+    "paths": 65536,
+    "seed": 334
+  },
+  "european": [
+    {
+      "name": "Lewis quadrature",
+      "price": 8.11526931276916,
+      "error": 0.0,
+      "limit": 0.0,
+      "se": null
+    },
+    {
+      "name": "COS",
+      "price": 8.115269312357874,
+      "error": -4.112852280968582e-10,
+      "limit": 2e-06,
+      "se": null
+    },
+    {
+      "name": "Craig\u2013Sneyd",
+      "price": 8.11253330337741,
+      "error": -0.002736009391750116,
+      "limit": 0.012,
+      "se": null
+    },
+    {
+      "name": "Full truncation Euler",
+      "price": 8.159030333219572,
+      "error": 0.04376102045041286,
+      "limit": 0.2198617604905544,
+      "se": 0.024965440122638603
+    },
+    {
+      "name": "Andersen QE-M",
+      "price": 8.160648477930383,
+      "error": 0.04537916516122387,
+      "limit": 0.14037791933070232,
+      "se": 0.02509447983267558
+    }
+  ],
+  "american": {
+    "contract": {
+      "spot": 100,
+      "strike": 100,
+      "t": 1,
+      "rate": 0.06,
+      "dividend": 0.0,
+      "kind": "put"
+    },
+    "model": {
+      "v0": 0.04,
+      "kappa": 2,
+      "theta": 0.04,
+      "xi": 0.45,
+      "rho": -0.6
+    },
+    "settings": {
+      "seed": 42,
+      "steps": 50,
+      "train": 20000,
+      "paths": 30000
+    },
+    "policy": {
+      "price": 5.572251654982323,
+      "stderr": 0.04736907373445363,
+      "samples": 30000
+    },
+    "pde": 5.627896392796012,
+    "limit": 0.2421072212033609,
+    "european": 5.005069227364101
+  }
+}

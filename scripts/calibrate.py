@@ -62,7 +62,7 @@ def plot(path: Path, quotes: list[Quote], model: Heston) -> None:
             ax.legend()
     ax = axes.flat[n]
     ax.axhline(0, c=INK, lw=1)
-    for j, (t, idx) in enumerate(surface.slices):
+    for j, (_t, idx) in enumerate(surface.slices):
         ax.scatter(
             np.full(len(idx), j), 100 * (pred[idx] - surface.iv[idx]), s=15, alpha=0.65, c=TEAL
         )

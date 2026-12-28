@@ -55,7 +55,7 @@ def test_variance_reduction_and_paired_error():
 
 def test_martingale_and_deterministic_limit():
     c = Option(100, 110, 1, 0.07, 0.02, "put")
-    for s, v in states(c, p, paths=50000, steps=8, antithetic=True):
+    for s, v in states(c, p, paths=50000, steps=8, antithetic=True):  # noqa: B007
         assert v.min() >= 0
     assert abs(s.mean() - c.forward) < 4 * s.std() / np.sqrt(len(s))
     deterministic = Heston(0.02, 2, 0.08, 0, -0.7)

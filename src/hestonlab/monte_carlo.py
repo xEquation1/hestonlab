@@ -136,7 +136,7 @@ def mc_price(
     control: bool = True,
 ) -> Estimate:
     """European estimator. The fixed stock-control coefficient avoids fitting bias."""
-    for spot, _ in states(
+    for spot, _ in states(  # noqa: B007 - consume only the final state
         c, p, paths=paths, steps=steps, seed=seed, scheme=scheme, antithetic=antithetic
     ):
         pass
