@@ -33,3 +33,11 @@ Refine the space, time and far boundaries before trusting tail prices.
 `hestonlab.american.lsm_price(c, p)` prices an exercise policy on independent
 paths. Compare with `pde_price(c, p, american=True)` for continuous exercise.
 The regression, path scheme and exercise schedule introduce separate errors.
+
+Run `python scripts/calibrate.py` after installing the plots extra. This fits a
+noisy synthetic surface and a frozen Deribit BTC chain offline. See
+[data notes](data/README.md) for acquisition and quote selection.
+Compare the full fit with `omit_front` in `reports/calibration.json` before
+interpreting speed of mean reversion or vol of variance.
+
+![BTC mark and fitted smiles](reports/btc.png)
