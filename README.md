@@ -25,3 +25,7 @@ and run `python scripts/convergence.py` to regenerate the figure and CSV.
 The interval covers sampling error only. Time discretization can still cause bias.
 
 ![Monte Carlo convergence](reports/convergence.png)
+
+Use `hestonlab.pde.pde_price(c, p, Grid(ns=160, nv=64, nt=100))` for
+Craig–Sneyd finite differences. Import `Grid` from the same module.
+Refine the space, time and far boundaries before trusting tail prices.
