@@ -106,11 +106,13 @@ def _operators(c: Option, p: Heston, s: Real, v: Real) -> tuple[sp.csr_matrix, .
     return tuple((active @ a).tocsr() for a in (a0, a1, a2))
 
 
-def solve(c: Option, p: Heston, grid: Grid = Grid()) -> Solution:
+def solve(c: Option, p: Heston, grid: Grid = Grid(), *, american: bool = False) -> Solution:
     """Craig-Sneyd with two initial half steps of first-order Douglas damping."""
     s, v = _mesh(c, p, grid)
     payoff = np.maximum(c.sign * (s - c.strike), 0.0)
     u = np.tile(payoff, len(v))
+    obstacle = u.copy()
+    multiplier = np.zeros_like(u)
     if c.t == 0:
         return Solution(s, v, u.reshape(len(v), -1))
     a0, a1, a2 = _operators(c, p, s, v)
@@ -127,22 +129,31 @@ def solve(c: Option, p: Heston, grid: Grid = Grid()) -> Solution:
         h = 0.5 * dt if step < 2 else dt
         tau = 0.5 * dt if step == 0 else step * dt
         f1, f2 = a1 @ u, a2 @ u
-        y0 = u + h * (a0 @ u + f1 + f2)
+        y0 = u + h * (a0 @ u + f1 + f2 + multiplier)
         boundary = c.sign * (
             s[[0, -1]] * exp(-c.dividend * tau) - c.strike * exp(-c.rate * tau)
         )
+        if american:
+            boundary = np.maximum(boundary, payoff[[0, -1]])
         y0.reshape(len(v), -1)[:, [0, -1]] = np.maximum(boundary, 0.0)
 
         y = sweep(y0, f1, f2)
         if step >= 2:
             y = sweep(y0 + 0.5 * dt * (a0 @ (y - u)), f1, f2)
-        u = y
+        if american:
+            # Ikonen-Toivanen splitting: remove the old source, then solve
+            # the local obstacle/complementarity conditions point by point.
+            trial = y - h * multiplier
+            u = np.maximum(trial, obstacle)
+            multiplier = (u - trial) / h
+        else:
+            u = y
     if not np.isfinite(u).all():
         raise ArithmeticError("PDE failed to produce finite values")
     return Solution(s, v, u.reshape(len(v), -1))
 
 
-def pde_price(c: Option, p: Heston, grid: Grid = Grid()) -> float:
+def pde_price(c: Option, p: Heston, grid: Grid = Grid(), *, american: bool = False) -> float:
     if c.t == 0:
         return c.intrinsic
-    return solve(c, p, grid).at(c.spot, p.v0)
+    return solve(c, p, grid, american=american).at(c.spot, p.v0)

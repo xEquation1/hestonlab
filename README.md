@@ -29,3 +29,7 @@ The interval covers sampling error only. Time discretization can still cause bia
 Use `hestonlab.pde.pde_price(c, p, Grid(ns=160, nv=64, nt=100))` for
 Craig–Sneyd finite differences. Import `Grid` from the same module.
 Refine the space, time and far boundaries before trusting tail prices.
+
+`hestonlab.american.lsm_price(c, p)` prices an exercise policy on independent
+paths. Compare with `pde_price(c, p, american=True)` for continuous exercise.
+The regression, path scheme and exercise schedule introduce separate errors.
