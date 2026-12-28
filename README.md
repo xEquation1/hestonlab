@@ -18,3 +18,10 @@ For Heston, pass `Heston(v0, kappa, theta, xi, rho)` to
 `quad_price(c, p)` or `cos_price(c, p)`. The characteristic function uses
 log returns relative to the forward. An optional independent check is in
 `scripts/benchmark_ql.py` (requires QuantLib).
+
+`hestonlab.monte_carlo.mc_price(c, p, scheme="qe")` returns a price and a
+standard error. Choose `"euler"` for full truncation. Install `.[plots]`
+and run `python scripts/convergence.py` to regenerate the figure and CSV.
+The interval covers sampling error only. Time discretization can still cause bias.
+
+![Monte Carlo convergence](reports/convergence.png)
