@@ -13,3 +13,8 @@ print(price, bs_greeks(c, 0.2), implied_vol(c, price))
 
 Times in years, rates and volatilities in decimals. Rates compound continuously.
 Theta measures one year's calendar time, vega and rho use a unit change.
+
+For Heston, pass `Heston(v0, kappa, theta, xi, rho)` to
+`quad_price(c, p)` or `cos_price(c, p)`. The characteristic function uses
+log returns relative to the forward. An optional independent check is in
+`scripts/benchmark_ql.py` (requires QuantLib).

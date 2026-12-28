@@ -39,3 +39,24 @@ class Option:
     @property
     def intrinsic(self) -> float:
         return max(self.sign * (self.spot - self.strike), 0.0)
+
+
+@dataclass(frozen=True, slots=True)
+class Heston:
+    """Risk-neutral parameters. v0 and theta are variances, xi is vol of variance."""
+
+    v0: float
+    kappa: float
+    theta: float
+    xi: float
+    rho: float
+
+    def __post_init__(self) -> None:
+        if not all(map(isfinite, (self.v0, self.kappa, self.theta, self.xi, self.rho))):
+            raise ValueError("Non-finite parameter")
+        if min(self.v0, self.xi) < 0 or min(self.kappa, self.theta) <= 0 or abs(self.rho) > 1:
+            raise ValueError("Require v0,xi >= 0, kappa,theta > 0 and |rho| <= 1")
+
+    @property
+    def feller_margin(self) -> float:
+        return 2 * self.kappa * self.theta - self.xi**2
