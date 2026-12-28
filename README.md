@@ -1,0 +1,15 @@
+# hestonlab
+
+Create a virtual environment. Run `python -m pip install -e ".[dev]"` and
+`python -m pytest` from this directory.
+
+```python
+from hestonlab import Option, bs_price, bs_greeks, implied_vol
+
+c = Option(spot=100, strike=100, t=1, rate=0.05)
+price = bs_price(c, 0.2)
+print(price, bs_greeks(c, 0.2), implied_vol(c, price))
+```
+
+Times in years, rates and volatilities in decimals. Rates compound continuously.
+Theta measures one year's calendar time, vega and rho use a unit change.
