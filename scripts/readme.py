@@ -57,7 +57,7 @@ A Python research library for asking **how much to trust an option price**.
 Price the same payoff by Fourier inversion, simulation and finite differences.
 Learn an exercise policy, fit a BTC volatility surface, and measure hedge errors after fees.
 
-[Source](src/hestonlab) · [Tests](tests) · [Data provenance](data/README.md) · [Experiment outputs](reports)
+[Theory and interview practice](docs/theory.md) · [Source](src/hestonlab) · [Tests](tests) · [Data provenance](data/README.md) · [Experiment outputs](reports)
 
 ## Run locally
 

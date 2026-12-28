@@ -59,3 +59,28 @@ def test_zero_variance_start_and_feller():
     assert cos_price(c, p, terms=4096) == pytest.approx(quad_price(c, p), abs=2e-6)
     with pytest.raises(ValueError):
         replace(p, rho=1.01)
+
+
+@pytest.mark.parametrize("p", [base, rough, positive])
+def test_transform_against_numerically_integrated_riccati(p):
+    """Separate the transform error from integration and COS truncation error."""
+    from scipy.integrate import solve_ivp
+
+    u = np.array([1.0e-3, 1.0, 8.0 - 0.5j, 0.001 - 1j, 0.3 - 0.5j, 27.0])
+
+    def rhs(t, y):
+        d = y[len(u) :]
+        dc = p.kappa * p.theta * d
+        dd = (
+            0.5 * p.xi**2 * d**2 + (1j * u * p.rho * p.xi - p.kappa) * d - 0.5 * (u**2 + 1j * u)
+        )
+        return np.r_[dc, dd]
+
+    out = solve_ivp(
+        rhs, (0.0, 4.0), np.zeros(2 * len(u), complex), method="DOP853", rtol=1e-11, atol=1e-13
+    )
+    assert out.success
+    c, d = np.split(out.y[:, -1], 2)
+    np.testing.assert_allclose(
+        characteristic(u, 4.0, p), np.exp(c + p.v0 * d), atol=3e-10, rtol=3e-10
+    )
