@@ -70,7 +70,7 @@ def fit_policy(
             continue
         x = _basis(s[itm], v[itm], c, p)
         w = np.linalg.lstsq(x, future[itm], rcond=1e-10)[0]
-        weights[i] = w
+        weights[i] = np.asarray(w, dtype=np.float64)
         exercise = itm[now[itm] >= x @ w]
         future[exercise] = now[exercise]
     # Time zero is a single state. Never maximize against the test sample mean.
